@@ -388,11 +388,11 @@ export const SubscribePrompt = () => {
       </div>
 
       {status === "success" ? (
-        <div className="flex flex-col items-center gap-4 py-2 text-center">
-          <span className="grid size-10 place-items-center rounded-full bg-[#0082fb]/10 text-[#0082fb]">
-            <IconCheck aria-hidden="true" className="size-5" stroke={2.5} />
+        <>
+          <span className="grid size-13 place-items-center self-center rounded-full bg-[#0082fb]/10 text-[#0082fb]">
+            <IconCheck aria-hidden="true" className="size-6" stroke={2.5} />
           </span>
-          <output className="flex flex-col gap-1">
+          <output className="flex flex-col gap-1 text-center">
             <h2
               className="text-balance font-serif text-2xl leading-tight tracking-tight outline-none"
               id="subscribe-prompt-title"
@@ -417,7 +417,7 @@ export const SubscribePrompt = () => {
               Read the latest issue
             </a>
           </Button>
-        </div>
+        </>
       ) : (
         <>
           <div className="flex flex-col gap-1">
