@@ -163,21 +163,18 @@ export const SubscribePrompt = () => {
   const [view, setView] = useState<View>("main");
   const [direction, setDirection] = useState(1);
   const weeklyCard = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   /*
-   * The card animates to the height of the view inside it instead of jumping:
-   * the incoming view is measured, and the leaving one is ignored.
+   * The card animates to the height of the views wrapper instead of jumping.
+   * The leaving view is taken out of the flow while it exits (popLayout), so
+   * the wrapper is always as tall as the current view.
    */
-  const [viewNode, setViewNode] = useState<HTMLDivElement | null>(null);
+  const [views, setViews] = useState<HTMLDivElement | null>(null);
   const [viewHeight, setViewHeight] = useState<number | "auto">("auto");
-  const trackView = useCallback((node: HTMLDivElement | null) => {
-    if (node) {
-      setViewNode(node);
-    }
-  }, []);
 
   useEffect(() => {
-    if (!viewNode) {
+    if (!views) {
       return;
     }
     const observer = new ResizeObserver(([entry]) => {
@@ -185,9 +182,9 @@ export const SubscribePrompt = () => {
         setViewHeight(entry.borderBoxSize[0]?.blockSize ?? "auto");
       }
     });
-    observer.observe(viewNode);
+    observer.observe(views);
     return () => observer.disconnect();
-  }, [viewNode]);
+  }, [views]);
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -233,6 +230,10 @@ export const SubscribePrompt = () => {
   };
 
   const showMain = () => {
+    // stay on the signup while it is sending, so its confirmation is seen
+    if (status === "loading") {
+      return;
+    }
     setDirection(-1);
     setView("main");
     playSound("navigation.backward").catch(() => undefined);
@@ -254,6 +255,16 @@ export const SubscribePrompt = () => {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") {
+        return;
+      }
+      // an Escape meant for a search box or a menu elsewhere leaves the prompt alone
+      const active = document.activeElement;
+      if (
+        event.defaultPrevented ||
+        (active &&
+          active !== document.body &&
+          !dialog.current?.contains(active))
+      ) {
         return;
       }
       if (view === "weekly") {
@@ -541,11 +552,13 @@ export const SubscribePrompt = () => {
             }}
             initial={{ opacity: 0, scale: 0.98, y: 24 }}
             open
+            ref={dialog}
           >
             {view === "weekly" ? (
               <button
                 aria-label="Back"
-                className={cn(cornerButton, "left-3")}
+                className={cn(cornerButton, "left-3 disabled:opacity-50")}
+                disabled={status === "loading"}
                 onClick={showMain}
                 type="button"
               >
@@ -567,23 +580,24 @@ export const SubscribePrompt = () => {
               initial={false}
               transition={{ duration: 0.28, ease: easeOut }}
             >
-              <AnimatePresence
-                custom={direction}
-                initial={false}
-                mode="popLayout"
-              >
-                <motion.div
-                  animate="center"
+              <div className="relative" ref={setViews}>
+                <AnimatePresence
                   custom={direction}
-                  exit="exit"
-                  initial="enter"
-                  key={view}
-                  ref={trackView}
-                  variants={slide}
+                  initial={false}
+                  mode="popLayout"
                 >
-                  {view === "main" ? main : weekly}
-                </motion.div>
-              </AnimatePresence>
+                  <motion.div
+                    animate="center"
+                    custom={direction}
+                    exit="exit"
+                    initial="enter"
+                    key={view}
+                    variants={slide}
+                  >
+                    {view === "main" ? main : weekly}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </motion.div>
           </motion.dialog>
         ) : null}
