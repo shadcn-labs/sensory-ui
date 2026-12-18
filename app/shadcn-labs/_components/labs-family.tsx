@@ -17,8 +17,16 @@ const FAMILY = [
   "editorcn",
   "pdfcn",
   "shadercn",
+  "inspectcn",
+  "mdxcn",
+  "snapcn",
+  "form-builder",
+  "pin-ui",
+  "transition-kit",
   "startercn",
   "shadcn-cssinjs",
+  "shadcn-remix",
+  "shadcn-effect",
   "skills",
 ] as const;
 
