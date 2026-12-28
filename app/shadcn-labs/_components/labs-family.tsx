@@ -10,7 +10,6 @@ const FAMILY = [
   "sensory-ui",
   "termcn",
   "emailcn",
-  "framecn",
   "ogimagecn",
   "agentcn",
   "mcpcn",
