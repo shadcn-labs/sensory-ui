@@ -4,6 +4,7 @@ import { RootProvider } from "fumadocs-ui/provider/next";
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono } from "next/font/google";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { SubscribePrompt } from "@/components/subscribe-prompt";
 import { SensoryUIProvider } from "@/components/ui/sensory-ui/config/provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -200,6 +201,7 @@ export default function RootLayout({
               <Analytics />
               <SpeedInsights />
               <Toaster position="bottom-right" />
+              <SubscribePrompt />
               <PosthogInit />
             </SensoryUIProvider>
           </TooltipProvider>
